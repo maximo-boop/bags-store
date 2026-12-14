@@ -1,0 +1,48 @@
+---
+const { p } = Astro.props;
+const det = 'cursor-pointer list-none border-t border-ink/20 py-3.5 flex justify-between after:content-["+"] [details[open]>&]:after:content-["–"]';
+---
+<div class="flex flex-col gap-5 self-end pb-5 md:px-8">
+  <h1 class="text-[clamp(2.6rem,5vw,5rem)] leading-[.92] font-medium tracking-tighter">{p.name}</h1>
+  <div class="text-2xl">${p.price}.00</div>
+  <div class="flex gap-2.5">
+    <button data-opt class="border border-ink bg-ink px-4 py-2.5 text-white">Soft olive</button>
+    <button data-opt class="border border-ink px-4 py-2.5">Navy</button>
+  </div>
+  <div class="flex gap-2.5">
+    <div class="flex items-center border border-ink">
+      <button id="mn" aria-label="Menos" class="h-full w-10">–</button><span id="q" class="w-7 text-center">1</span><button id="pl" aria-label="Más" class="h-full w-10">+</button>
+    </div>
+    <button id="add" class="flex-1 bg-ink p-4.5 text-white hover:bg-olive">Add to cart</button>
+  </div>
+  <div class="border-b border-ink/20">
+    <details>
+  <summary class={det}>Details</summary>
+    <p class="pb-3.5">
+      Crafted with soft, durable materials and designed for everyday use.
+      Lightweight, functional and easy to carry.
+    </p>
+  </details>
+
+  <details>
+    <summary class={det}>Shipping & Returns</summary>
+    <p class="pb-3.5">
+      Orders are carefully packed and shipped within 1–3 business days.
+      Returns are accepted within 30 days of delivery.
+    </p>
+  </details>
+  </div>
+</div>
+<script>
+  let q = 1; const qe = document.getElementById('q')!;
+  document.getElementById('mn')!.onclick = () => (qe.textContent = String((q = Math.max(1, q - 1))));
+  document.getElementById('pl')!.onclick = () => (qe.textContent = String(++q));
+  const opts = document.querySelectorAll<HTMLElement>('[data-opt]');
+  opts.forEach((b) => b.addEventListener('click', () => opts.forEach((o) => { o.classList.toggle('bg-ink', o === b); o.classList.toggle('text-white', o === b); })));
+  const add = document.getElementById('add')!;
+  add.onclick = () => {
+    const n = (+(localStorage.getItem('cart') || 0)) + q;
+    localStorage.setItem('cart', String(n)); document.getElementById('cc')!.textContent = String(n);
+    add.textContent = 'Añadido'; setTimeout(() => (add.textContent = 'Añadir al carrito'), 1400);
+  };
+</script>

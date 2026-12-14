@@ -1,0 +1,4 @@
+---
+const { src, class: c = '' } = Astro.props;
+---
+<span class:list={['block h-full w-full bg-ph bg-center bg-cover', c]} style={`background-image:url(${src})`}></span>

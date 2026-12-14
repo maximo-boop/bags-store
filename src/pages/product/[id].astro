@@ -1,0 +1,22 @@
+---
+import Base from '../../layouts/Base.astro';
+import Gallery from '../../components/Gallery.astro';
+import ProductInfo from '../../components/ProductInfo.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import { products } from '../../data/products';
+export const getStaticPaths = () => products.map((p) => ({ params: { id: p.id }, props: { p } }));
+const { p } = Astro.props;
+const rel = products.filter((x) => x.id !== p.id).slice(0, 4);
+---
+<Base title={`${p.name} · Morrow Studio`}>
+  <section class="grid gap-4 p-6 md:grid-cols-[1.5fr_1fr]">
+    <Gallery images={p.img ?? []} /><ProductInfo p={p} />
+  </section>
+  <section class="p-6 pt-[12vh]">
+    <div class="mb-6 flex items-baseline justify-between">
+      <h2 class="text-52 font-medium md:text-82">Related</h2>
+      <a href="/shop/">Show all</a>
+    </div>
+    <div class="grid grid-cols-2 gap-4 md:grid-cols-4">{rel.map((r) => <ProductCard p={r} />)}</div>
+  </section>
+</Base>

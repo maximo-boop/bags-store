@@ -1,0 +1,28 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import PageTransition from '../components/PageTransition.astro';
+const { title = 'Morrow Studio', intro = false } = Astro.props;
+---
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{title}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script is:inline>
+    // si venimos de una transición: revelar la página y retrasar el intro del hero
+    (() => { const h = document.documentElement;
+      if (sessionStorage.getItem('pt')) { sessionStorage.removeItem('pt'); h.classList.add('pt-in'); h.style.setProperty('--d', '.9s'); } })();
+  </script>
+</head>
+<body class="font-sans text-[15px] leading-snug">
+  <div class="backdrop-blur-md bg-[color-mix(in_srgb,var(--bg)_70%,transparent)] pointer-events-none fixed inset-x-0 top-0 z-38 h-5"></div>
+  <Header intro={intro} />
+  <main><slot /></main>
+  <Footer />
+  <PageTransition />
+</body>
+</html>

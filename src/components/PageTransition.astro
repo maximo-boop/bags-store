@@ -1,0 +1,17 @@
+---
+const cells = Array.from({ length: 40 }, (_, i) => ((i % 8) + Math.floor(i / 8)) * 50);
+---
+<div class="pt" aria-hidden="true"><i></i><i></i></div>
+<script>
+  const root = document.documentElement;
+  document.addEventListener('click', (e) => {
+    const a = (e.target as Element).closest('a');
+    if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.button || a.target ||
+        a.origin !== location.origin || (a.pathname === location.pathname && a.search === location.search) ||
+        matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    e.preventDefault();
+    root.classList.remove('pt-in'); root.classList.add('pt-out');
+    setTimeout(() => { sessionStorage.setItem('pt', '1'); location.href = a.href; }, 650);
+  });
+  addEventListener('pageshow', (e) => { if (e.persisted) root.classList.remove('pt-out'); });
+</script>

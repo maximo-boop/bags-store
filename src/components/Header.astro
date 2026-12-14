@@ -1,0 +1,60 @@
+---
+import { cats } from '../data/products';
+const { intro = false } = Astro.props;
+---
+
+<header id="header" class:list={['group/h sticky top-0 z-40 flex h-[var(--header-h)] items-center justify-between bg-[color-mix(in_srgb,var(--bg)_70%,transparent)] px-5 text-sm backdrop-blur-md transition-transform duration-300', intro && 'after-intro']}>
+  <input id="menu-toggle" type="checkbox" class="peer sr-only" aria-label="Menú" />
+
+  <a href="/" class="text-base leading-none font-semibold tracking-tight">Morrow<br />Studio</a>
+
+  <nav class="hidden gap-10 md:flex"><a href="/" class="link-u">Inicio</a><a href="/shop/" class="link-u">Tienda</a></nav>
+
+  <div class="flex items-center gap-5">
+    <a href="/shop/" class="link-u">Carrito (<span id="cc">0</span>)</a>
+    <label for="menu-toggle" aria-label="Abrir menú" class="flex h-8 w-8 cursor-pointer flex-col items-center justify-center gap-[6px] md:hidden group-has-[#menu-toggle:focus-visible]/h:outline-2 group-has-[#menu-toggle:focus-visible]/h:outline-olive">
+      <span class="h-px w-6 bg-ink transition-transform group-has-[:checked]/h:translate-y-[3.5px] group-has-[:checked]/h:rotate-45"></span>
+      <span class="h-px w-6 bg-ink transition-transform group-has-[:checked]/h:-translate-y-[3.5px] group-has-[:checked]/h:-rotate-45"></span>
+    </label>
+  </div>
+
+  <!-- menú mobile -->
+  <div id="mobile-menu" class="absolute inset-x-0 top-full hidden flex-col gap-1 border-t border-ink/10 bg-[var(--color-bg)] px-5 pt-6 pb-10 peer-checked:flex md:peer-checked:hidden">
+    <a href="/" class="text-52 font-medium link-u">Inicio</a>
+    <a href="/shop/" class="text-52 font-medium link-u">Tienda</a>
+    <div class="mt-5 flex flex-wrap gap-x-6 gap-y-1 text-ink/60">
+      {cats.map((c) => <a href={`/shop/${c.toLowerCase()}/`} class="text-21">{c}</a>)}
+    </div>
+  </div>
+</header>
+
+<script>
+  const header = document.querySelector<HTMLElement>('#header')!;
+  const toggle = document.querySelector<HTMLInputElement>('#menu-toggle')!;
+  const desktop = matchMedia('(min-width: 768px)');
+  let last = 0;
+
+  // carrito
+  const cc = document.getElementById('cc');
+  if (cc) cc.textContent = localStorage.getItem('cart') || '0';
+
+  // El navegador restaura el estado del checkbox al recargar: lo reseteamos
+  toggle.checked = false;
+  desktop.addEventListener('change', () => (toggle.checked = false));
+
+  // Cerrar el menú al elegir un link
+  header.querySelector('#mobile-menu')?.addEventListener('click', (e) => {
+    if ((e.target as Element).closest('a')) toggle.checked = false;
+  });
+
+  // Ocultar al bajar, mostrar al subir
+  addEventListener(
+    'scroll',
+    () => {
+      const y = scrollY;
+      header.classList.toggle('-translate-y-full', y > last && y > 50 && !toggle.checked);
+      last = y;
+    },
+    { passive: true }
+  );
+</script>

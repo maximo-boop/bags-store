@@ -1,0 +1,32 @@
+---
+import ProductCard from './ProductCard.astro';
+import { products } from '../data/products';
+---
+<section class="flex flex-col justify-center gap-5 pt-0 p-5 mt-20 mb-20">
+  <div class="flex items-baseline justify-between">
+    <h2 class="text-17 font-medium tracking-tight">Selected Pieces</h2>
+    <a class="text-17 font-medium" href="/shop/">Discover the collection</a>
+  </div>
+  <div data-reveal-group class="grid grid-cols-2 items-start gap-4 md:grid-cols-4">
+    {products.slice(0, 4).map((p, i) => (
+      <div class="reveal">
+        <ProductCard p={p} ratio={i % 2 ? 'aspect-square' : 'aspect-[2/3]'} />
+      </div>
+    ))}
+  </div>
+</section>
+
+<script>
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((e) => {
+      if (!e.isIntersecting) return;
+      e.target.querySelectorAll<HTMLElement>('.reveal').forEach((el, i) => {
+        el.style.setProperty('--i', String(i)); // 0, 1, 2, 3 según su posición en el HTML
+        el.classList.add('in');
+      });
+      io.unobserve(e.target);
+    });
+  }, { threshold: 0.15 });
+
+  document.querySelectorAll('[data-reveal-group]').forEach((g) => io.observe(g));
+</script>

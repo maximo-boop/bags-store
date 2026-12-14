@@ -1,0 +1,36 @@
+---
+import Ph from './Ph.astro';
+const { images } = Astro.props;
+---
+<div data-gallery class="grid gap-3 md:h-[calc(100svh-var(--header-h)-48px)] md:min-h-[520px] md:grid-cols-[72px_1fr]">
+  <div class="order-2 flex gap-2.5 md:order-1 md:flex-col">
+    {images.map((src, i) => (
+      <button data-src={src} aria-current={String(i === 0)} class="size-16 border border-transparent opacity-50 aria-[current=true]:border-ink aria-[current=true]:opacity-100 md:aspect-square md:size-auto"><Ph src={src} /></button>
+    ))}
+  </div>
+  <div class="relative order-1 aspect-[4/5] md:order-2 md:aspect-auto">
+    <div data-main class="h-full"><Ph src={images[0]} /></div>
+    <div class="absolute right-3 bottom-3 flex gap-2">
+      <button data-s="-1" aria-label="Anterior" class="h-11 w-11 flex items-center justify-center bg-[var(--bg)]">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="#111" stroke="currentColor" stroke-width="2" ><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M14 6l-6 6l6 6v-12" /></svg>
+      </button>
+      <button data-s="1" aria-label="Siguiente" class="h-11 w-11 flex items-center justify-center bg-[var(--bg)]">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="#111" stroke="currentColor" stroke-width="2"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M10 18l6 -6l-6 -6v12" /></svg>
+      </button>
+    </div>
+  </div>
+</div>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-gallery]').forEach((g) => {
+    const th = [...g.querySelectorAll<HTMLElement>('[data-src]')];
+    const main = g.querySelector<HTMLElement>('[data-main] span')!;
+    let i = 0;
+    const set = (n: number) => {
+      i = (n + th.length) % th.length;
+      main.style.backgroundImage = `url(${th[i].dataset.src})`;
+      th.forEach((t, k) => t.setAttribute('aria-current', String(k === i)));
+    };
+    th.forEach((t, k) => t.addEventListener('click', () => set(k)));
+    g.querySelectorAll<HTMLElement>('[data-s]').forEach((b) => b.addEventListener('click', () => set(i + +b.dataset.s!)));
+  });
+</script>

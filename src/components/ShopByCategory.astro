@@ -1,0 +1,87 @@
+---
+import Ph from './Ph.astro';
+import { catImg, cats } from '../data/products';
+const sets = [0, 1, 2]; // 3 copias para que el loop no tenga cortes
+---
+<section class="mx-5 mb-20 flex min-[80vh] flex-col gap-5 bg-[#2f2d23ff] px-5 pb-5 pt-10 text-white">
+
+  <div class="flex flex-col md:flex-row md:items-end gap-5 justify-between">
+    <h2 class="text-66 font-medium [-webkit-text-stroke:.012em_currentColor]">Shop by<br> category.</h2>
+    <p class="text-17 font-medium">Discover bags designed<br> for every day.</p>
+  </div>
+
+  <!-- carousel: pegado al final de la sección, a sangre dentro del contenedor -->
+  <div id="carousel" class="-mx-5 mt-auto cursor-none overflow-hidden">
+    <div id="track" data-n={cats.length} class="flex w-max gap-4 will-change-transform">
+      {sets.map((s) => cats.map((c, i) => (
+        <a href={`/shop/${c.toLowerCase()}/`} data-i={i}
+           aria-hidden={s ? 'true' : undefined} tabindex={s ? -1 : undefined}
+           class="group block shrink-0 [--h:55svh] w-[calc(var(--h)*.75)]">
+
+          <!-- título: arriba de la card, reserva su espacio para que no haya saltos -->
+          <span class="flex h-14 items-end pb-2 text-17 leading-none whitespace-nowrap -translate-y-2 opacity-0 transition duration-500 group-[.on]:translate-y-0 group-[.on]:opacity-100">{c} Bags</span>
+
+          <!-- imagen -->
+          <div class="h-[var(--h)] w-full overflow-hidden">
+            <Ph src={catImg[c]} class="grayscale transition-[filter, scale] duration-700 group-[.on]:scale-105 group-[.on]:grayscale-0" />
+          </div>
+        </a>
+      )))}
+    </div>
+  </div>
+
+  <!-- cursor flecha -->
+  <div id="cur" class="pointer-events-none fixed top-0 left-0 z-50 grid size-10 scale-0 place-items-center bg-white text-dark transition-[scale] duration-300 [&.show]:scale-100">
+    <svg id="arrow" viewBox="0 0 24 24" class="size-4 transition-[rotate] duration-300" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M4 12h16m-6-6 6 6-6 6" />
+    </svg>
+  </div>
+</section>
+
+<script>
+  const wrap = document.getElementById('carousel')!;
+  const track = document.getElementById('track')!;
+  const cur = document.getElementById('cur')!;
+  const arrow = document.getElementById('arrow')!;
+  const cards = [...track.children] as HTMLElement[];
+  const n = +track.dataset.n!;
+  const SPEED = 35; // px/s, subilo o bajalo a gusto
+
+  // selección: la última con hover queda seleccionada
+  const select = (i: number) => cards.forEach((c) => c.classList.toggle('on', +c.dataset.i! === i));
+  cards.forEach((c) => c.addEventListener('pointerenter', () => select(+c.dataset.i!)));
+
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    wrap.classList.replace('overflow-hidden', 'overflow-x-auto');
+    wrap.classList.remove('cursor-none');
+  } else {
+    let x = 0, v = -SPEED, target = -SPEED, setW = 0, last = performance.now(), visible = true;
+    const measure = () => (setW = cards[n].offsetLeft - cards[0].offsetLeft);
+    measure();
+    addEventListener('resize', measure);
+    new IntersectionObserver(([e]) => (visible = e.isIntersecting)).observe(wrap);
+
+    wrap.addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      const r = wrap.getBoundingClientRect();
+      const dir = e.clientX > r.left + r.width / 2 ? 1 : -1;
+      target = -dir * SPEED;
+      arrow.style.rotate = dir < 0 ? '180deg' : '0deg';
+      cur.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0) translate(-50%, -50%)`;
+      cur.classList.add('show');
+    });
+    wrap.addEventListener('pointerleave', () => { cur.classList.remove('show'); target = -SPEED; });
+
+    const tick = (t: number) => {
+      const dt = Math.min((t - last) / 1000, 0.05);
+      last = t;
+      if (visible && setW) {
+        v += (target - v) * Math.min(1, dt * 4); // cambio de sentido suave
+        x = (((x + v * dt) % setW) - setW) % setW;
+        track.style.transform = `translate3d(${x}px, 0, 0)`;
+      }
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+</script>

@@ -1,0 +1,33 @@
+---
+import { cats } from '../data/products';
+const nav = [['Inicio', '/'], ['Tienda', '/shop/']];
+const social = [['Instagram', '#'], ['Contacto', '#']];
+const link = 'transition-opacity hover:opacity-60';
+---
+<footer class="@container bg-[#2f2d23ff] px-5 pt-16 pb-5 text-[var(--bg)] mt-30">
+
+    <!-- nombre: una palabra, todo el ancho -->
+	<a href="/" aria-label="Morrow Studio" class="block text-[29cqw] leading-[.8] font-medium tracking-[-.06em] whitespace-nowrap">Morrow</a>
+
+  <!-- studio: debajo del nombre -->
+  <div class="mt-4 flex items-start justify-between gap-8">
+    <span class="text-27 font-medium tracking-tight">Studio</span>
+    <p class="max-w-[22rem] text-right text-14 text-white/60 md:text-17">
+      Objects designed for daily use and lasting relevance.
+    </p>
+  </div>
+
+  <!-- links -->
+  <div class="mt-12 grid grid-cols-2 gap-8 border-t border-white/20 pt-6 text-17 md:grid-cols-4">
+    <ul class="flex flex-col gap-1">
+      {nav.map(([l, h]) => <li><a href={h} class={link}>{l}</a></li>)}
+    </ul>
+    <ul class="flex flex-col gap-1">
+      {cats.map((c) => <li><a href={`/shop/${c.toLowerCase()}/`} class={link}>{c} Bags</a></li>)}
+    </ul>
+    <ul class="flex flex-col gap-1">
+      {social.map(([l, h]) => <li><a href={h} class={link}>{l}</a></li>)}
+    </ul>
+    <p class="col-span-2 text-white/60 md:col-span-1 md:text-right">© 2027 Morrow Studio</p>
+  </div>
+</footer>
