@@ -1,12 +1,12 @@
 ---
 import Ph from './Ph.astro';
 import { products } from '../data/products';
-const f = products[4];
+const f = products[5];
 ---
 <section class="grid min-h-[max(560px,calc(100svh-var(--header-h)))] grid-cols-1 grid-rows-[auto_1fr_auto] gap-4 pl-5 pr-5 pb-5 lg:gap-0">
 
   <!-- imagen -->
-  <div class="hero-img col-start-1 row-start-2 min-h-[45svh] bg-[#E3DFDC] lg:row-span-3 lg:row-start-1">
+  <div class="hero-img col-start-1 row-start-2 min-h-[60svh] lg:min-h-[45svh] bg-[#E3DFDC] lg:row-span-3 lg:row-start-1">
     <span class="block h-full w-full bg-contain bg-center bg-no-repeat"
       style="background-image:url(/img/hero.png)"></span>
   </div>
@@ -24,11 +24,21 @@ const f = products[4];
     </div>
 
     <a href={`/product/${f.id}/`} class="after-intro col-start-1 row-start-3 flex gap-3.5 self-end bg-dark p-2.5 text-white lg:col-start-2 lg:w-[340px] lg:justify-self-end relative">
-      <p class="text-black w-[80%] text-center font-medium absolute top-0 -translate-y-full bg-[var(--bg)] py-1 text-nowrap left-1/2 -translate-x-1/2">15% off this week</p>
+      <p class="hidden lg:inline text-black w-[80%] text-center absolute top-0 -translate-y-full bg-[var(--bg)] py-1 text-nowrap left-1/2 -translate-x-1/2">15% off this week</p>
       <div class="h-[120px] aspect-square flex-none">
         <Ph src={f.img[0]} />
       </div>
-      <div class="flex flex-1 flex-col justify-between text-sm"><b class="font-medium">{f.name}</b><span>${f.price}.00</span></div>
+      <div class="flex flex-1 flex-col justify-between text-sm">
+        <div class="flex justify-between ">
+          <div class="flex flex-col">
+            <b class="font-medium">{f.name}</b>
+            <span>${f.price}.00</span>
+          </div>
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" ><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M17 7l-10 10" /><path d="M8 7l9 0l0 9" /></svg>
+        </div>
+        
+        <p class="opacity-[.7]">Every day collection soft olive</p>
+      </div>
     </a>
   </div>
 </section>

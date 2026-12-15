@@ -5,8 +5,8 @@ export const products = [
   { id: 'everyday-hobo', name: 'The Everyday Hobo', price: 89, cat: 'Shoulder', img: ['/img/everyday-hobo.png','/img/weekend-tote.png'] },
   { id: 'daily-crossbody', name: 'The Daily Crossbody', price: 65, cat: 'Crossbody', img: ['/img/daily-crossbody.png'] },
   { id: 'easy-pouch', name: 'The Easy Pouch', price: 49, cat: 'Pouch', img: ['/img/easy-pouch.png'] },
-  { id: 'forma-01', name: 'Forma 01', price: 89, cat: 'Shoulder', img: ['/img/hero-prod.webp'] },
-  { id: 'city-tote', name: 'The City Tote', price: 79, cat: 'Tote', img: [] },
+  { id: 'city-tote', name: 'The City Tote', price: 79, cat: 'Tote', img: ['/img/hero.png','/img/hero-prod.webp'] },
+  { id: 'forma-01', name: 'Forma 01', price: 89, cat: 'Shoulder', img: ['/img/hero-prod.webp','/img/hero.png'] },
   { id: 'field-crossbody', name: 'The Field Crossbody', price: 69, cat: 'Crossbody', img: [] },
   { id: 'soft-pouch', name: 'The Soft Pouch', price: 39, cat: 'Pouch', img: [] },
 ];

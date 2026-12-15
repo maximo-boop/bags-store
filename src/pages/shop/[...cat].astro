@@ -7,21 +7,77 @@ export function getStaticPaths() {
 }
 const { cat } = Astro.params;
 const list = cat ? products.filter((p) => p.cat.toLowerCase() === cat) : products;
-// grid experimental: tamaños y alturas alternadas
-const span = ['md:col-span-7', 'md:col-span-5 md:self-end', 'md:col-span-5', 'md:col-span-7 md:mt-[12vh]'];
-const ratio = ['aspect-[4/5]', 'aspect-[3/4]', 'aspect-[3/4]', 'aspect-[4/5]'];
+// 4 columnas: el producto i va a la columna i % 4
+const swap = [1, 0, 3, 2]; // posición 1↔2 y 3↔4
+const cols = [0, 1, 2, 3].map((j) => list.map((p, i) => ({ p, i })).filter(({ i }) => swap[i % 4] === j));
 const filters = [['All', '/shop/'], ...cats.map((c) => [c, `/shop/${c.toLowerCase()}/`])];
+const sorts = [['default', 'Destacados'], ['price-asc', 'Precio: menor a mayor'], ['price-desc', 'Precio: mayor a menor'], ['name', 'A–Z']];
 ---
 <Base title="Tienda · Morrow Studio">
-    <section class="min-h-screen p-6">
+  <section class="min-h-screen p-6">
     <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
       <h1 class="text-[clamp(3.5rem,11vw,11rem)] leading-[.92] font-medium tracking-tighter">Shop</h1>
-      <nav class="flex flex-wrap gap-7 text-sm">
-        {filters.map(([l, h]) => <a href={h} class:list={['border-b border-transparent pb-0.5 text-ink/60', (h === Astro.url.pathname) && '!border-ink !text-ink']}>{l}</a>)}
-      </nav>
+
+      <div class="flex flex-wrap items-center gap-x-10 gap-y-3 text-sm">
+        <nav class="flex flex-wrap gap-7">
+          {filters.map(([l, h]) => <a href={h} class:list={['border-b border-transparent pb-0.5 text-ink/60', (h === Astro.url.pathname) && '!border-ink !text-ink']}>{l}</a>)}
+        </nav>
+
+        <!-- ordenar -->
+        <details id="sort" class="group/s relative">
+          <summary aria-label="Ordenar" class="flex cursor-pointer list-none items-center gap-2 [&::-webkit-details-marker]:hidden">
+            <svg xmlns="http://www.w3.org/2000/svg" class="size-5" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" ><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M4 4h16v2.172a2 2 0 0 1 -.586 1.414l-4.414 4.414v7l-6 2v-8.5l-4.48 -4.928a2 2 0 0 1 -.52 -1.345v-2.227" /></svg>
+            <span id="sort-label" class="text-ink/60"></span>
+          </summary>
+          <ul class="absolute top-full right-0 z-10 mt-3 flex w-56 flex-col gap-1 border border-ink/15 bg-[var(--bg)] p-3">
+            {sorts.map(([k, l]) => (
+              <li><button type="button" data-sort={k} class:list={['link-u text-left', k === 'default' ? 'text-ink' : 'text-ink/60']}>{l}</button></li>
+            ))}
+          </ul>
+        </details>
+      </div>
     </div>
-    <div class="grid grid-cols-2 gap-4 md:grid-cols-12">
-      {list.map((p, i) => <ProductCard p={p} ratio={ratio[i % 4]} class={span[i % 4]} />)}
+
+    <div id="grid" class="grid grid-cols-2 items-start gap-x-4 md:grid-cols-4">
+      {cols.map((col, j) => (
+        <div class:list={['flex flex-col gap-y-20', j % 2 ? '[&_[data-box]]:aspect-[2/3]' : '[&_[data-box]]:aspect-square']}>
+          {col.map(({ p, i }) => (
+            <div data-card data-i={i} data-price={p.price} data-name={p.name}>
+              <ProductCard p={p} ratio="" />
+            </div>
+          ))}
+        </div>
+      ))}
     </div>
   </section>
 </Base>
+
+<script>
+  const grid = document.getElementById('grid')!;
+  const cols = [...grid.children] as HTMLElement[];
+  const cards = cols.flatMap((c) => [...c.children]) as HTMLElement[];
+  const sort = document.getElementById('sort') as HTMLDetailsElement;
+  const label = document.getElementById('sort-label')!;
+  const buttons = [...sort.querySelectorAll<HTMLElement>('[data-sort]')];
+  const n = (el: HTMLElement, k: string) => +el.dataset[k]!;
+
+  const sorters: Record<string, (a: HTMLElement, b: HTMLElement) => number> = {
+    default: (a, b) => n(a, 'i') - n(b, 'i'),
+    'price-asc': (a, b) => n(a, 'price') - n(b, 'price') || n(a, 'i') - n(b, 'i'),
+    'price-desc': (a, b) => n(b, 'price') - n(a, 'price') || n(a, 'i') - n(b, 'i'),
+    name: (a, b) => a.dataset.name!.localeCompare(b.dataset.name!),
+  };
+
+  buttons.forEach((b) => b.addEventListener('click', () => {
+    // reparte las cards ordenadas en las 4 columnas, de a una
+    const swap = [1, 0, 3, 2];
+    [...cards].sort(sorters[b.dataset.sort!]).forEach((card, i) => cols[swap[i % 4]].append(card)); 
+    label.textContent = b.dataset.sort === 'default' ? '' : b.textContent;
+    buttons.forEach((x) => { x.classList.toggle('text-ink', x === b); x.classList.toggle('text-ink/60', x !== b); });
+    sort.open = false;
+  }));
+
+  // cerrar al hacer click afuera o con Escape
+  document.addEventListener('click', (e) => { if (!sort.contains(e.target as Node)) sort.open = false; });
+  addEventListener('keydown', (e) => { if (e.key === 'Escape') sort.open = false; });
+</script>

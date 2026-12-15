@@ -2,7 +2,7 @@
 const { p, ratio = 'aspect-[3/4]', class: c = '' } = Astro.props;
 ---
 <div class:list={['group', c]}>
-  <div class={`relative ${ratio} overflow-hidden`}>
+  <div data-box class={`relative ${ratio} overflow-hidden`}>
     <a href={`/product/${p.id}/`} aria-label={p.name} class="block h-full w-full">
       <span class="block h-full w-full bg-ph bg-cover bg-center"
         style={`background-image:url(${p.img?.[0]})`}></span>

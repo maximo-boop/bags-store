@@ -1,0 +1,78 @@
+---
+import Base from '../layouts/Base.astro';
+const topics = ['Order', 'Collaboration', 'Press', 'Other'];
+const label = 'mb-2 block text-14 text-ink/60';
+const field = 'w-full border border-ink/20 bg-transparent px-4 py-3 text-17 outline-none transition-colors duration-300 hover:border-ink/50 focus:border-ink';
+---
+<Base title="Contact · Morrow Studio">
+  <section class="grid min-h-[calc(100svh-var(--header-h))] gap-16 p-5 pb-20 md:grid-cols-2">
+
+    <!-- izquierda: título y datos -->
+    <div data-reveal-group class="flex flex-col justify-between gap-12">
+      <div>
+        <h1 class="reveal text-82 font-medium [-webkit-text-stroke:.012em_currentColor] md:text-128">Contact</h1>
+        <p class="reveal mt-6 max-w-sm text-17 text-ink/70">Questions about an order, a collaboration or anything else. We usually reply within two business days.</p>
+      </div>
+
+      <div class="reveal flex flex-col gap-4 text-17">
+        <div><p class="text-14 text-ink/60">Email</p><a href="mailto:hello@morrowstudio.com" class="link-u">hello@morrowstudio.com</a></div>
+        <div><p class="text-14 text-ink/60">Instagram</p><a href="#" class="link-u">@morrowstudio</a></div>
+        <div><p class="text-14 text-ink/60">Hours</p><p>Mon – Fri, 9 to 18</p></div>
+      </div>
+    </div>
+
+    <!-- derecha: formulario -->
+    <form id="contact" data-reveal-group class="flex flex-col gap-6">
+      <div class="reveal">
+        <label for="name" class={label}>Name</label>
+        <input id="name" name="name" type="text" autocomplete="name" required class={field} />
+      </div>
+
+      <div class="reveal">
+        <label for="email" class={label}>Email</label>
+        <input id="email" name="email" type="email" autocomplete="email" required class={field} />
+      </div>
+
+      <div class="reveal">
+        <label for="topic" class={label}>Topic</label>
+        <select id="topic" name="topic" class={field}>
+          {topics.map((t) => <option value={t}>{t}</option>)}
+        </select>
+      </div>
+
+      <div class="reveal">
+        <label for="message" class={label}>Message</label>
+        <textarea id="message" name="message" rows="6" required class:list={[field, 'resize-none']}></textarea>
+      </div>
+
+      <button type="submit" class="reveal group relative overflow-hidden bg-ink px-6 py-4 text-17 text-white">
+        <span class="absolute inset-x-0 bottom-0 h-0 bg-olive transition-[height] duration-500 ease-out group-hover:h-full"></span>
+        <span id="send-label" class="relative">Send message</span>
+      </button>
+    </form>
+  </section>
+</Base>
+
+<script>
+  // entrada en cascada, en el orden del HTML de cada grupo
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((e) => {
+      if (!e.isIntersecting) return;
+      e.target.querySelectorAll<HTMLElement>('.reveal').forEach((el, i) => {
+        el.style.setProperty('--i', String(i));
+        el.classList.add('in');
+      });
+      io.unobserve(e.target);
+    });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('[data-reveal-group]').forEach((g) => io.observe(g));
+
+  // sin backend: solo feedback visual
+  const form = document.getElementById('contact') as HTMLFormElement;
+  const lbl = document.getElementById('send-label')!;
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    lbl.textContent = 'Thank you';
+    setTimeout(() => { form.reset(); lbl.textContent = 'Send message'; }, 2200);
+  });
+</script>
